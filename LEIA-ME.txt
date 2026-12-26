@@ -1,0 +1,16 @@
+JOGOS EDUCATIVOS - EDUCACAO MUTUM
+
+COMO ADICIONAR UM JOGO NOVO
+1. No computador, crie uma pasta com o nome do jogo, sem acento e sem espaço.
+   Exemplo: mutum-tabuada
+2. Coloque dentro dela o index.html do jogo (e os outros arquivos dele, se houver).
+3. No GitHub, abra o repositório, clique em Add file > Upload files,
+   arraste a PASTA inteira e clique em Commit changes.
+4. Em um ou dois minutos o jogo aparece na página.
+
+CAPA (opcional): coloque na pasta do jogo uma imagem chamada capa.jpg.
+
+ATENÇÃO: nunca envie o index.html de um jogo solto, fora da pasta dele.
+Ele substituiria a página principal.
+
+PARA RETIRAR UM JOGO: apague a pasta dele no repositório.

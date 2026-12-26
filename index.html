@@ -1,0 +1,131 @@
+---
+layout: null
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jogos Educativos – Educação Mutum</title>
+<meta name="description" content="Jogos educativos da rede municipal de Mutum – MG, para jogar no celular, no tablet ou no computador.">
+<meta name="theme-color" content="#0033a0">
+<link rel="icon" href="pagina/icone.png"><link rel="apple-touch-icon" href="pagina/icone.png">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#0033a0;--ceu:#8fd0ea;--sol:#ffc93c;--tinta:#14213d;--suave:#46546e;--tit:Lexend,"Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--ceu);color:var(--tinta);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--tit);line-height:1.1;text-wrap:balance}
+:focus-visible{outline:4px solid var(--navy);outline-offset:3px}
+.meio{width:100%;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);background:#fff;min-height:min(58vh,520px)}
+.txt{padding:32px 32px 36px max(4vw,16px,calc((100vw - 1240px)/2 + 50px));align-self:center}
+.txt img{display:block;width:190px;height:auto;margin-bottom:22px}
+h1{font-size:clamp(34px,4.6vw,56px);font-weight:800;color:var(--navy)}
+.txt p{margin-top:12px;font-size:18px;color:var(--suave);max-width:30em}
+.arte{background:var(--ceu) url(pagina/hero.jpg) 45% 40%/cover;min-height:240px}
+main{flex:1;padding:34px 0 56px}
+.linha{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:22px}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800}
+#busca{flex:0 1 340px;font:17px Nunito,sans-serif;color:var(--tinta);background:#fff;border:0;border-radius:14px;padding:12px 16px;min-height:48px}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px}
+article{background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.capa{aspect-ratio:16/10;background:var(--c,#ffc93c) center 35%/cover;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.capa img{height:92%;width:auto;margin-bottom:-6%}
+.corpo{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1;gap:6px}
+h3{font-size:22px;font-weight:800;overflow-wrap:anywhere}
+.corpo p{font-size:16px;line-height:1.4;color:var(--suave)}
+.acoes{display:flex;gap:10px;margin-top:auto;padding-top:12px}
+.acoes a,.acoes button{font:800 17px Nunito,sans-serif;border:0;border-radius:14px;min-height:50px;display:grid;place-items:center;cursor:pointer;text-decoration:none}
+.acoes a{flex:1;background:var(--sol);color:var(--tinta)}
+.acoes a::before{content:"";position:absolute;inset:0 0 80px}
+.acoes button{background:#e6f1fb;color:var(--navy);padding:0 16px}
+article:hover .acoes a{background:#ffb700}
+.vazio{background:#fff;border-radius:22px;padding:28px;font-size:18px}
+footer{background:var(--navy);color:#fff;padding:26px 0;font-size:16px}
+footer .meio{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}footer a{color:#fff}
+@media(max-width:760px){header{grid-template-columns:minmax(0,1fr)}.arte{order:-1;aspect-ratio:4/3;min-height:0;max-height:46vh;width:100%}.txt{padding:20px 16px 24px}.txt img{width:128px;float:right;margin:0 0 8px 14px}.txt p{font-size:17px}#busca{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="txt">
+  <img src="pagina/logo.webp" alt="Secretaria de Educação – Mutum-MG">
+  <h1>Jogos Educativos</h1>
+  <p>Escolha um jogo e aprenda brincando, no celular, no tablet ou no computador.</p>
+ </div>
+ <div class="arte" role="img" aria-label="Desenho de um mutum acenando na praça da igreja, com o nome MUTUM colorido no céu"></div>
+</header>
+<main><div class="meio">
+ <div class="linha"><h2 id="total">Jogos</h2><input id="busca" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo" hidden></div>
+ <div id="lista"></div>
+ <p class="vazio" id="vazio" hidden></p>
+</div></main>
+<footer><div class="meio"><span>Secretaria Municipal de Educação de Mutum – MG</span><span>Organização: Johnny de Oliveira Monteiro</span><a href="https://www.educacao-mutum.com">Voltar ao site Educação Mutum</a></div></footer>
+
+<script>
+/* A lista abaixo é preenchida sozinha pelo GitHub Pages a cada envio.
+   Cada pasta que tiver um index.html vira um jogo. Não é preciso editar nada aqui. */
+const ARQUIVOS=[{% for f in site.static_files %}{% assign e = f.extname | downcase %}{% if e == ".html" or e == ".htm" or e == ".jpg" or e == ".jpeg" or e == ".png" or e == ".webp" %}{{ f.path | jsonify }},{% endif %}{% endfor %}];
+{
+const $=i=>document.getElementById(i),lista=$('lista'),ehHtml=/\.html?$/i;
+const url=p=>p.split('/').map(encodeURIComponent).join('/');
+const limpa=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const bonito=s=>s.replace(ehHtml,'').replace(/[-_]+/g,' ').trim().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+
+// agrupa por pasta; também aceita um .html solto com outro nome
+const pastas={},jogos=[];
+for(const a of ARQUIVOS){
+ const p=a.replace(/^\//,'').split('/');
+ if(p.length===2)(pastas[p[0]]??=[]).push(p[1]);
+ else if(p.length===1&&ehHtml.test(p[0])&&!/^(index|404|google.*)\.html?$/i.test(p[0]))jogos.push({nome:bonito(p[0]),link:url(p[0])});
+}
+for(const [d,arqs] of Object.entries(pastas)){
+ const pag=arqs.find(f=>/^index\.html?$/i.test(f))||arqs.find(f=>ehHtml.test(f));
+ if(!pag)continue;
+ const img=arqs.find(f=>/^capa\.\w+$/i.test(f))||arqs.find(f=>/^hero\.\w+$/i.test(f));
+ jogos.push({nome:bonito(d),link:url(d+'/'+pag),capa:img&&url(d+'/'+img)});
+}
+
+function cartao(j){
+ const el=document.createElement('article');
+ el.innerHTML='<div class="capa"></div><div class="corpo"><h3></h3><p></p><div class="acoes"><a>Jogar</a><button type="button">Compartilhar</button></div></div>';
+ j.el=el;pinta(j);
+ const b=el.querySelector('button');
+ b.onclick=async()=>{const u=new URL(j.link,location.href).href.replace(/index\.html$/,'');
+  try{if(navigator.share)await navigator.share({title:j.nome,url:u});else{await navigator.clipboard.writeText(u);b.textContent='Link copiado';setTimeout(()=>b.textContent='Compartilhar',2000)}}catch(e){}};
+}
+function pinta(j){
+ const q=s=>j.el.querySelector(s),c=q('.capa'),a=q('a');
+ q('h3').textContent=j.nome;q('p').textContent=j.desc||'';
+ a.href=j.link;a.setAttribute('aria-label','Jogar '+j.nome);
+ if(j.capa)c.style.backgroundImage=`url("${j.capa}")`;
+ else{if(j.cor)c.style.setProperty('--c',j.cor);if(!c.firstChild)c.innerHTML='<img src="pagina/bird.webp" alt="">'}
+}
+// lê só o começo do jogo para pegar título, descrição e cor
+async function detalhes(j){
+ try{
+  const r=await fetch(j.link);if(!r.ok)return;
+  const leitor=r.body.getReader(),dec=new TextDecoder();let t='';
+  while(t.length<4e5&&!/<\/head>|<body/i.test(t)){const {done,value}=await leitor.read();if(done)break;t+=dec.decode(value,{stream:true})}
+  leitor.cancel().catch(()=>{});
+  const d=new DOMParser().parseFromString(t,'text/html'),m=n=>d.querySelector(`meta[name="${n}"]`)?.content.trim()||'';
+  if(d.title.trim())j.nome=d.title.trim();
+  j.desc=m('description')||(m('claude:search').match(/^.*?[.!?](?=\s|$)/)||[''])[0];
+  j.cor=m('theme-color');pinta(j);
+ }catch(e){}
+}
+function mostra(){
+ const q=limpa($('busca').value.trim());
+ const v=jogos.filter(j=>limpa(j.nome+' '+(j.desc||'')).includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+ lista.replaceChildren(...v.map(j=>j.el));
+ $('total').textContent=jogos.length===1?'1 jogo':jogos.length?jogos.length+' jogos':'Jogos';
+ $('vazio').hidden=v.length>0;
+ $('vazio').textContent=jogos.length?'Nenhum jogo encontrado com esse nome.':'Os primeiros jogos chegam em breve.';
+}
+jogos.forEach(cartao);$('busca').hidden=jogos.length<5;$('busca').oninput=mostra;mostra();
+Promise.all(jogos.map(detalhes)).then(mostra);
+}
+</script>
+</body>
+</html>
