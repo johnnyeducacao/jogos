@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#5bb8e4">
 <title>Mutum Tabuada</title>
-<meta name="description" content="Voe com o mutum por quatro fases e responda 20 perguntas de toda a tabuada para entrar no ranking dos campeões.">
+<meta name="description" content="Treine as tabuadas de 2 a 10 montando os ninhos do mutum e depois dispute o campeonato de 20 perguntas para entrar no ranking.">
 <script>
 /* RANKING DE TODAS AS ESCOLAS (opcional): cole entre as aspas o endereço do Apps Script,
    que termina em /exec. Enquanto estiver vazio, o ranking fica só em cada aparelho. */
@@ -27,6 +27,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 .card{background:var(--papel);border-radius:26px;padding:18px;width:100%;max-width:440px;margin:auto auto 0}
 .forte{background:var(--sol);border-radius:18px;font:800 21px/1.2 var(--tit);padding:13px 20px;box-shadow:0 5px 0 #c98a06;width:100%}
 .forte:active{translate:0 4px;box-shadow:0 1px 0 #c98a06}
+.azul{background:#8fd0f0;box-shadow:0 5px 0 #3b86ad}.azul:active{box-shadow:0 1px 0 #3b86ad}
 .leve{background:#dcedf5;border-radius:16px;font-weight:700;padding:10px 16px;width:100%}
 .red{background:var(--papel);border-radius:50%;width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center}
 .red svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -61,13 +62,21 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 #faixa{position:fixed;left:0;right:0;top:24%;text-align:center;background:var(--papel);padding:16px 14px 12px;animation:entra .4s}
 #faixa h2{font-size:clamp(28px,7vw,44px)}@keyframes entra{from{transform:translateX(-100%)}}
 
+#ninho{position:absolute;left:max(6px,calc((100% - 1180px)/2));bottom:6px;width:min(40vw,230px,32vh);pointer-events:none}
+.ninho{display:block;width:100%;height:auto;overflow:visible}#ninho.mais{animation:pula .45s}@keyframes pula{40%{transform:translateY(-12px) scale(1.06)}}
+#trilha.dois{grid-template-columns:1fr 1fr}#trilha.dois span{grid-template-columns:repeat(10,1fr)}
+#treinos .card{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#ninhos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#ninhos button{background:#dcedf5;border-radius:18px;padding:8px 6px 10px;line-height:1.2}#ninhos button.pronto{background:#ffe08a}
+#ninhos b{display:block;font:800 17px/1.15 var(--tit);margin-top:4px}#ninhos small{font-size:14px}
+#ftreino .card{display:grid;gap:12px;text-align:center}#ftreino .ninho{width:min(56%,210px);margin:0 auto}
 #fim .card{display:grid;gap:12px;text-align:center;max-width:480px}
 #fim h1{font-size:clamp(28px,8vw,38px);overflow-wrap:anywhere}
 .taca{width:84px;height:84px;margin:-62px auto -6px}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nums div{background:#dcedf5;border-radius:16px;padding:8px 4px 6px;font-size:15px}.nums b{display:block;font:800 27px/1.1 var(--tit)}
-#treino{background:#fff0c2;border-radius:16px;padding:10px 14px;text-align:left}#treino b{white-space:nowrap}
+#treino,#ftTreino{background:#fff0c2;border-radius:16px;padding:10px 14px;text-align:left}#treino b,#ftTreino b{white-space:nowrap}
 
-@media(min-width:900px){#inicio .card,#fim .card{margin:auto max(24px,calc((100% - 1160px)/2)) auto auto}}
+@media(min-width:900px){#inicio .card,#fim .card,#ftreino .card{margin:auto max(24px,calc((100% - 1160px)/2)) auto auto}}
 #fim{padding-top:58px}
 #rank .card{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:10px;max-height:100%}
 .cab{display:flex;gap:10px;align-items:center}.cab h2{flex:1}.cab .red{background:#dcedf5}
@@ -84,11 +93,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <canvas id="c" aria-hidden="true"></canvas>
 
 <main id="inicio" class="tela"><form class="card" id="cad" autocomplete="off">
- <div><h1>Mutum Tabuada</h1><p>Acerte 20 contas e voe até o ranking dos campeões.</p></div>
+ <div><h1>Mutum Tabuada</h1><p>Treine nos ninhos e depois voe no campeonato de 20 contas.</p></div>
  <label>Seu primeiro nome<input id="nome" maxlength="20" autocapitalize="words" enterkeyhint="next"></label>
  <label>Turma ou escola (se quiser)<input id="turma" maxlength="28" enterkeyhint="go"></label>
  <p class="aviso" id="erroNome" role="alert" hidden>Escreva seu nome para começar.</p>
- <button class="forte">Voar</button>
+ <button class="forte" id="btTreino" value="treino">Treinar a tabuada</button>
+ <button class="forte azul" id="btCamp" value="camp">Voar no campeonato</button>
  <button class="leve" type="button" id="verRank">Ver ranking</button>
 </form></main>
 
@@ -97,7 +107,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
   <div class="voo"><div><span id="fase"></span><span id="tempo">0:00</span></div><div id="trilha" role="img"></div></div>
   <button class="red" id="som"></button></div>
  <div id="conta" aria-live="polite"></div><div id="dica" role="status"></div>
- <div id="baloes"></div>
+ <div id="ninho" aria-hidden="true" hidden></div><div id="baloes"></div>
  <div id="faixa" role="status" hidden><h2></h2><p></p></div>
 </section>
 
@@ -107,8 +117,22 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
  <div class="nums"><div><b>20</b>acertos</div><div><b id="fErr"></b><span id="fErrT"></span></div><div><b id="fTem"></b>tempo</div></div>
  <p id="treino" hidden></p>
  <button class="forte" id="deNovo">Jogar de novo</button>
+ <button class="leve" id="fimTreino">Treinar a tabuada</button>
  <button class="leve" id="fimRank">Ver ranking</button>
  <button class="leve" id="outro">Trocar de jogador</button>
+</div></section>
+
+<section id="treinos" class="tela" hidden><div class="card">
+ <div class="cab"><button class="red" id="trVoltar" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Escolha um ninho</h2></div>
+ <p id="trInfo"></p><div id="ninhos"></div>
+</div></section>
+
+<section id="ftreino" class="tela" hidden><div class="card">
+ <div id="ftNinho"></div><div><h1 id="ftTit"></h1><p id="ftTxt"></p></div>
+ <p id="ftTreino" hidden></p>
+ <button class="forte" id="ftProx"></button>
+ <button class="leve" id="ftNinhos">Escolher outro ninho</button>
+ <button class="leve" id="ftCamp">Voar no campeonato</button>
 </div></section>
 
 <section id="rank" class="tela" hidden><div class="card">
@@ -126,7 +150,7 @@ const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const FASES=['Praça da Matriz','Serra do café','Rio e mata','Céu de estrelas'];
 
 /* ---------- dados guardados no aparelho ---------- */
-const CH='mutum-tabuada-1';let D={nome:'',turma:'',som:true,rank:[],pend:[]};
+const CH='mutum-tabuada-1';let D={nome:'',turma:'',som:true,rank:[],pend:[],treino:{}};
 try{D={...D,...JSON.parse(localStorage.getItem(CH)||'{}')}}catch(e){}
 const guarda=()=>{try{localStorage.setItem(CH,JSON.stringify(D))}catch(e){}};
 const chave=r=>(r.nome+'|'+r.turma).toLowerCase(),ordem=(a,b)=>a.erros-b.erros||a.tempo-b.tempo;
@@ -197,29 +221,29 @@ function cena(f,sc,t,titulo){
   if(f===1)repete(sc,92,(x,i)=>{const y=H-6+rnd(i)*8,s=(.9+rnd(i+3)*.4)*u;g.fillStyle='#2f6b33';g.beginPath();g.arc(x,y-24*s,38*s,0,7);g.fill();g.fillStyle='#4a9446';g.beginPath();g.arc(x-6*s,y-31*s,28*s,0,7);g.fill();g.fillStyle='#d8352a';for(let k=0;k<6;k++){g.beginPath();g.arc(x-22*s+rnd(i*7+k)*46*s,y-50*s+rnd(i*5+k)*32*s,4.500*s,0,7);g.fill()}});
   if(f===2){g.strokeStyle=c.ch2;g.lineWidth=3;g.lineCap='round';for(let l=0;l<5;l++)repete(sc*(.8+l*.12),150,(x,i)=>{const y=chao+14+l*(H-chao)/5;g.beginPath();g.moveTo(x+rnd(i+l)*60,y);g.quadraticCurveTo(x+30,y-5,x+60+rnd(i)*40,y);g.stroke()})}
  }
- if(titulo&&I.titulo.naturalWidth){const esp=modo!=='rank'&&W>=900?W-Math.max(24,(W-1160)/2)-460:W,w=Math.min(esp*.82,560,H*.75),h=w*I.titulo.naturalHeight/I.titulo.naturalWidth;g.drawImage(I.titulo,(esp-w)/2,titulo,w,h)}
+ if(titulo&&I.titulo.naturalWidth){const esp=modo!=='rank'&&modo!=='treinos'&&W>=900?W-Math.max(24,(W-1160)/2)-460:W,w=Math.min(esp*.82,560,H*.75),h=w*I.titulo.naturalHeight/I.titulo.naturalWidth;g.drawImage(I.titulo,(esp-w)/2,titulo,w,h)}
 }
 /* estado do pássaro */
 const P={x:0,y:0,ax:0,ay:0,inc:0,ritmo:1,cai:0};let faseVis=0,veu=0,sc=0,vel=70,modo='inicio',conf=[],faisc=[];
 function casaBase(){
  if(modo==='jogo'){const b=$('baloes').getBoundingClientRect(),h=Math.min(W*.35,H*.3,240);return{x:Math.max(h*.72,b.left*.5),y:b.top+b.height*(H<560?.72:.5),h}}
- const card=document.querySelector('#'+(modo==='fim'?'fim':'inicio')+' .card').getBoundingClientRect();if(W>=900)return{x:card.left/2,y:H*.56,h:Math.min(H*.42,card.left*.5,330)};const livre=Math.max(card.top,120);
+ const card=document.querySelector('#'+(modo==='rank'||modo==='treinos'?'inicio':modo)+' .card').getBoundingClientRect();if(W>=900)return{x:card.left/2,y:H*.56,h:Math.min(H*.42,card.left*.5,330)};const livre=Math.max(card.top,120);
  return{x:W*.5,y:Math.min(livre*.68,livre-60),h:Math.max(70,Math.min(livre*.42,260))}}
 let alvo=null,ult=0;
 function quadro(ms){
  const t=ms/1000,dt=Math.min(.05,t-ult||.016);ult=t;
  vel+=((alvo?260:modo==='jogo'?80:60)-vel)*dt*3;if(!calmo)sc+=vel*dt;
  cena(modo==='jogo'?faseVis:0,sc,t,modo==='jogo'?0:Math.max(10,H*.02));
- if(modo!=='rank'){const b=casaBase(),vx=alvo?alvo.x-b.h*.3:b.x,vy=(alvo?alvo.y:b.y)+(calmo?0:Math.sin(t*1.700)*6),k=1-Math.exp(-dt*(alvo?11:4));
+ if(modo!=='rank'&&modo!=='treinos'){const b=casaBase(),vx=alvo?alvo.x-b.h*.3:b.x,vy=(alvo?alvo.y:b.y)+(calmo?0:Math.sin(t*1.700)*6),k=1-Math.exp(-dt*(alvo?11:4));
   if(!P.x){P.x=-150;P.y=vy}const ay=P.y;P.x+=(vx-P.x)*k;P.y+=(vy-P.y)*k;P.cai*=Math.exp(-dt*3);
   mutum(g,I,P.x,P.y+P.cai*40,b.h,calmo?.1:t,Math.max(-.35,Math.min(.35,(P.y-ay)*.03))+P.cai*Math.sin(t*22)*.3,P.cai>.2?1.800:alvo?1.500:1)}
  faisc=faisc.filter(q=>(q.v+=dt)<.7);for(const q of faisc){g.fillStyle=q.c;g.globalAlpha=1-q.v/.7;g.beginPath();g.arc(q.x+q.dx*q.v,q.y+q.dy*q.v+260*q.v*q.v,q.r,0,7);g.fill()}g.globalAlpha=1;
- if(modo==='fim'&&!calmo){while(conf.length<90)conf.push({x:R()*W,y:-R()*H,v:90+R()*120,c:CORES[R()*5|0][0],f:R()*7});for(const q of conf){q.y+=q.v*dt;if(q.y>H){q.y=-10;q.x=R()*W}g.save();g.translate(q.x+Math.sin(t*2+q.f)*18,q.y);g.rotate(t*3+q.f);g.fillStyle=q.c;g.fillRect(-5,-3,10,7*Math.cos(t*4+q.f));g.restore()}}
+ if((modo==='fim'||modo==='ftreino')&&!calmo){while(conf.length<90)conf.push({x:R()*W,y:-R()*H,v:90+R()*120,c:CORES[R()*5|0][0],f:R()*7});for(const q of conf){q.y+=q.v*dt;if(q.y>H){q.y=-10;q.x=R()*W}g.save();g.translate(q.x+Math.sin(t*2+q.f)*18,q.y);g.rotate(t*3+q.f);g.fillStyle=q.c;g.fillRect(-5,-3,10,7*Math.cos(t*4+q.f));g.restore()}}
  if(veu>0){veu=Math.max(0,veu-dt*1.600);g.fillStyle=`rgba(255,255,255,${veu})`;g.fillRect(0,0,W,H)}
  requestAnimationFrame(quadro)}
 
 /* ---------- telas ---------- */
-const TELAS=['inicio','jogo','fim','rank'];let antes='inicio';
+const TELAS=['inicio','jogo','fim','treinos','ftreino','rank'];let antes='inicio';
 function tela(n){for(const i of TELAS)$(i).hidden=i!==n;if(n==='rank')antes=modo;modo=n;$(n).scrollTop=0}
 let cxSim;function pergunta(t,p,nao,sim,fn){const de=document.activeElement;$('cxT').textContent=t;$('cxP').textContent=p;$('cxNao').textContent=nao;$('cxSim').textContent=sim;$('caixa').hidden=false;$('cxNao').focus();cxSim=()=>{fecha();fn()};const fecha=()=>{$('caixa').hidden=true;de?.focus?.()};$('cxNao').onclick=fecha;$('cxSim').onclick=cxSim}
 addEventListener('keydown',e=>{if(!$('caixa').hidden){if(e.key==='Escape')$('cxNao').click();return}if(modo==='jogo'&&/^[1-4]$/.test(e.key))$('baloes').children[e.key-1]?.click()});
@@ -232,8 +256,37 @@ function sorteia(){ // 2 contas de cada tabuada, do 1 ao 10, sem repetir nem inv
  return emb(l)}
 function opcoes(a,b){const c=a*b,s=new Set;for(const v of emb([a*(b+1),a*(b-1),(a+1)*b,(a-1)*b]))if(v>0&&v!==c&&s.size<2)s.add(v);
  for(const v of emb([c+10,c-10,c+1,c-1,c+2,c-2,a+b]))if(v>0&&v!==c&&s.size<3)s.add(v);return emb([c,...s])}
-function comeca(){const q=sorteia();J={fila:q.slice(0,5),resto:q.slice(5),certas:0,erros:0,tempo:0,ini:0,treino:new Map,id:++vez};faseVis=0;alvo=null;tela('jogo');trilha();$('faixa').hidden=true;proxima()}
-function trilha(){const f=Math.min(3,J.certas/5|0);$('fase').textContent='Fase '+(f+1)+': '+FASES[f];
+function comeca(){const q=sorteia();J={fila:q.slice(0,5),resto:q.slice(5),certas:0,erros:0,tempo:0,ini:0,treino:new Map,id:++vez};faseVis=0;alvo=null;$('ninho').hidden=true;$('tempo').hidden=false;$('trilha').className='';tela('jogo');trilha();$('faixa').hidden=true;proxima()}
+/* ---------- treino: um ninho para cada tabuada ----------
+   20 passos: 10 em ordem (gravetos) e 10 misturados (folhas, flores e dois ovos) */
+function ninho(n,p){const dentro=Math.max(0,p-10),ovo=x=>`<ellipse cx="${x}" cy="48" rx="16" ry="21" fill="#fffaf0" stroke="#16304a" stroke-width="2.500"/><path d="M${x-8} 42q2-9 8-11" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+ let v='<svg class="ninho" viewBox="0 16 180 114"><path d="M2 114q50-10 92-4t84-6" fill="none" stroke="#16304a" stroke-width="17" stroke-linecap="round"/><path d="M2 114q50-10 92-4t84-6" fill="none" stroke="#8a5a34" stroke-width="12" stroke-linecap="round"/><path d="M152 100q4-18 22-18-2 18-22 18zM26 108q-16-4-18-20 17 2 18 20z" fill="#6bb344" stroke="#16304a" stroke-width="2.500" stroke-linejoin="round"/>';
+ if(p<10)v+='<path d="M20 55q8 52 70 52t70-52q-70 24-140 0z" fill="#fffdf5" fill-opacity=".72" stroke="#16304a" stroke-width="2.500" stroke-dasharray="6 6"/>';
+ if(dentro>=5)v+=ovo(72);if(dentro>=10)v+=ovo(106);
+ for(let i=0;i<Math.min(10,p);i++){const y=101-i*4.900,w=36+i*3.700,q=9-i*.2,c=['#a8713d','#c98f4e','#8d5a2f','#dba963'][i%4],d=`M${90-w} ${y-5}Q90 ${y+q} ${90+w} ${y-5}`,e=i%2?`M${90+w-14} ${y-3}l22 ${-8-i%3*3}`:`M${90-w+14} ${y-3}l-22 ${-6-i%3*4}`;
+  v+=`<path d="${d}${e}" fill="none" stroke="#16304a" stroke-width="10.500" stroke-linecap="round"/><path d="${d}${e}" fill="none" stroke="${c}" stroke-width="6.500" stroke-linecap="round"/>`}
+ let k=0;for(let i=1;i<=dentro;i++){if(i%5===0)continue;const x=[34,146,56,124,45,135,66,114][k],y=59+[-2,-2,3,3,1,1,5,5][k],f=k%2;k++;
+  v+=f?`<g stroke="#16304a" stroke-width="1.500"><g fill="${k%4?'#f280aa':'#ffc93c'}">${[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${y-6}" rx="4" ry="6" transform="rotate(${a} ${x} ${y})"/>`).join('')}</g><circle cx="${x}" cy="${y}" r="3.500" fill="#fffdf5"/></g>`:`<path d="M${x-10} ${y+3}q6-14 22-11-4 14-22 11z" fill="#7cc142" stroke="#16304a" stroke-width="2"/>`}
+ return v+`<circle cx="90" cy="86" r="21" fill="#fffdf5" stroke="#16304a" stroke-width="3"/><text x="90" y="96" text-anchor="middle" style="font:800 28px Baloo,sans-serif" fill="#16304a">${n}</text></svg>`}
+const meus=()=>D.treino[chave(D)]??={};
+function abreTreinos(){const m=meus();let ok=0;$('ninhos').replaceChildren(...[2,3,4,5,6,7,8,9,10].map(n=>{const t=m[n]||{c:0},b=document.createElement('button');if(t.p){ok++;b.className='pronto'}
+  b.innerHTML=ninho(n,t.p?20:t.c)+`<b>Tabuada de&nbsp;${n}</b><small>${t.p?'Ninho pronto':t.c?t.c+' de 20':'Começar'}</small>`;b.onclick=()=>treina(n);return b}));
+ $('trInfo').textContent=ok===9?'Todos os ninhos prontos! Você já pode voar no campeonato.':'Responda primeiro em ordem e depois misturado. Cada acerto ajuda o mutum a montar o ninho.';J=null;tela('treinos')}
+function treina(n){const m=meus();let t=m[n];if(!t||!t.f?.length||t.c>=20)t=m[n]={c:0,f:[1,2,3,4,5,6,7,8,9,10],e:[],p:t?.p||0};
+ J={treinoDe:n,t,fila:t.f.map(b=>[n,b]),certas:t.c,erros:0,tempo:0,ini:0,treino:new Map(t.e.map(b=>[n+' × '+b,n*b])),id:++vez};
+ faseVis=(n-2)%4;alvo=null;$('tempo').hidden=true;$('ninho').hidden=false;$('trilha').className='dois';$('conta').style.visibility='';$('faixa').hidden=true;tela('jogo');trilha();proxima()}
+function guardaTreino(){const j=J;j.t.c=j.certas;j.t.f=j.fila.map(q=>q[1]);j.t.e=[...j.treino.values()].map(v=>v/j.treinoDe);if(j.certas>=20)j.t.p=1;guarda()}
+function misturou(){const j=J,n=j.treinoDe;toca.fase();j.fila=emb([1,2,3,4,5,6,7,8,9,10]).map(b=>[n,b]);guardaTreino();trilha();veu=.7;alvo={x:W*.55,y:H*.55};$('baloes').replaceChildren();$('conta').style.visibility='hidden';
+ $('faixa').hidden=false;$('faixa').querySelector('h2').textContent='Agora misturado!';$('faixa').querySelector('p').textContent='O ninho está montado. Acerte mais 10 para ganhar os ovos.';
+ setTimeout(()=>{if(J!==j||modo!=='jogo')return;$('conta').style.visibility='';alvo=null;$('faixa').hidden=true;proxima()},2600)}
+function listaTreino(el,mapa){el.hidden=!mapa.size;el.replaceChildren('Para treinar: ',...[...mapa].flatMap(([k,v],i)=>{const b=document.createElement('b');b.textContent=k+' = '+v;return i?[', ',b]:[b]}))}
+function ninhoPronto(){const j=J,n=j.treinoDe,m=meus(),falta=[2,3,4,5,6,7,8,9,10].filter(x=>!m[x]?.p),px=falta.find(x=>x>n)??falta[0];toca.fim();
+ $('ftNinho').innerHTML=ninho(n,20);$('ftTit').textContent='Ninho '+n+' pronto!';$('ftTxt').textContent=D.nome+(px?', você acertou a tabuada de '+n+' em ordem e misturada.':', você montou todos os ninhos, do 2 ao 10. Agora é hora do campeonato!');listaTreino($('ftTreino'),j.treino);
+ $('ftProx').textContent=px?'Treinar a tabuada de '+px:'Voar no campeonato';$('ftProx').onclick=px?()=>treina(px):comeca;$('ftCamp').hidden=!px;alvo=null;veu=1;tela('ftreino');$('ftProx').focus({preventScroll:true})}
+
+function trilha(){if(J.treinoDe){const n=J.treinoDe,c=J.certas;$('fase').textContent='Tabuada de '+n+': '+(c<10?'em ordem':'misturada');$('trilha').innerHTML=[0,1].map(a=>'<span>'+[0,1,2,3,4,5,6,7,8,9].map(b=>`<i${a*10+b<c?' class="ok"':''}></i>`).join('')+'</span>').join('');$('trilha').setAttribute('aria-label',c+' de 20 acertos');
+  $('ninho').innerHTML=ninho(n,c);$('ninho').className='';if(c){void $('ninho').offsetWidth;$('ninho').className='mais'}return}
+ const f=Math.min(3,J.certas/5|0);$('fase').textContent='Fase '+(f+1)+': '+FASES[f];
  $('trilha').innerHTML=[0,1,2,3].map(a=>'<span>'+[0,1,2,3,4].map(b=>`<i${a*5+b<J.certas?' class="ok"':''}></i>`).join('')+'</span>').join('');$('trilha').setAttribute('aria-label',J.certas+' de 20 acertos')}
 function proxima(){const [a,b]=J.fila[0];$('conta').textContent=a+' × '+b+' = ?';$('dica').className='';const cs=emb([0,1,2,3,4]);
  $('baloes').replaceChildren(...opcoes(a,b).map((v,i)=>{const e=document.createElement('button'),[c,d]=CORES[cs[i]];e.className='balao';e.dataset.v=v;e.setAttribute('aria-label',v);
@@ -243,11 +296,11 @@ function responde(e,v){if(!J.livre)return;J.livre=false;const j=J,[a,b]=j.fila[0
  j.tempo+=(performance.now()-j.ini)/1000;j.ini=0;const vivo=f=>()=>{if(J===j&&j.id===vez&&modo==='jogo')f()};
  $('conta').textContent=a+' × '+b+' = '+c;
  if(v===c){alvo={x:px,y:py};for(const o of $('baloes').children)if(o!==e)o.classList.add('some');
-  setTimeout(vivo(()=>{toca.ok();e.classList.add('foi');if(!calmo)for(let i=0;i<18;i++){const w=R()*7,s=80+R()*190;faisc.push({x:px,y:py,dx:Math.cos(w)*s,dy:Math.sin(w)*s-60,r:3+R()*5,c:CORES[i%5][0],v:0})}j.certas++;j.fila.shift();trilha()}),300);
-  setTimeout(vivo(()=>{alvo=null;if(j.fila.length)proxima();else if(j.certas>=20)chegou();else passou()}),900)}
+  setTimeout(vivo(()=>{toca.ok();e.classList.add('foi');if(!calmo)for(let i=0;i<18;i++){const w=R()*7,s=80+R()*190;faisc.push({x:px,y:py,dx:Math.cos(w)*s,dy:Math.sin(w)*s-60,r:3+R()*5,c:CORES[i%5][0],v:0})}j.certas++;j.fila.shift();if(j.treinoDe&&j.fila.length)guardaTreino();trilha()}),300);
+  setTimeout(vivo(()=>{alvo=null;if(j.fila.length)proxima();else if(j.treinoDe)j.certas>=20?(guardaTreino(),ninhoPronto()):misturou();else if(j.certas>=20)chegou();else passou()}),900)}
  else{j.erros++;j.treino.set(a+' × '+b,c);toca.nao();P.cai=1;e.classList.add('nao');for(const o of $('baloes').children)if(+o.dataset.v===c)o.classList.add('certo');else if(o!==e)o.classList.add('some');
-  $('dica').textContent='O certo é '+c+'. Essa conta vai voltar.';$('dica').className='on';
-  j.fila.push(j.fila.shift());setTimeout(vivo(proxima),2600)}}
+  $('dica').textContent='O certo é '+c+(j.treinoDe&&j.certas<10?'. Tente de novo.':'. Essa conta vai voltar.');$('dica').className='on';
+  if(!(j.treinoDe&&j.certas<10))j.fila.push(j.fila.shift());if(j.treinoDe)guardaTreino();setTimeout(vivo(proxima),2600)}}
 function passou(){const j=J,f=j.certas/5;j.fila=j.resto.splice(0,5);toca.fase();$('conta').textContent='Fase '+f+' completa';$('baloes').replaceChildren();
  veu=1;faseVis=f;alvo={x:W*.55,y:H*.55};$('faixa').hidden=false;$('faixa').querySelector('h2').textContent='Fase '+(f+1)+': '+FASES[f];$('faixa').querySelector('p').textContent='Faltam '+(20-j.certas)+' contas para o campeonato.';
  $('conta').style.visibility='hidden';setTimeout(()=>{$('conta').style.visibility='';if(J!==j||modo!=='jogo')return;alvo=null;$('faixa').hidden=true;proxima()},2300)}
@@ -257,7 +310,7 @@ function chegou(){const j=J;toca.fim();const r={id:Date.now().toString(36)+R().t
  $('fimTit').textContent=D.nome+' chegou lá!';const pos=D.rank.findIndex(x=>chave(x)===chave(r))+1,rec=D.rank[pos-1]?.id===r.id;
  const base='Você está entre os grandes campeões da tabuada';$('fimPos').textContent=base+(pos?', em '+pos+'º lugar neste aparelho'+(rec?'.':', com sua melhor marca.'):'.');
  $('fErr').textContent=j.erros;$('fErrT').textContent=j.erros===1?'erro':'erros';$('fTem').textContent=mmss(j.tempo);
- $('treino').hidden=!j.treino.size;$('treino').replaceChildren('Para treinar: ',...[...j.treino].flatMap(([k,v],i)=>{const b=document.createElement('b');b.textContent=k+' = '+v;return i?[', ',b]:[b]}));
+ listaTreino($('treino'),j.treino);
  alvo=null;veu=1;tela('fim');$('deNovo').focus({preventScroll:true});
  if(RANKING_ONLINE)enviaPend().then(baixa).then(()=>{const p=naNuvem.findIndex(x=>chave(x)===chave(r))+1;if(p&&meu===r)$('fimPos').textContent=base+', em '+p+'º lugar no ranking geral.'}).catch(()=>{})}
 
@@ -273,13 +326,13 @@ async function abreRank(){tela('rank');const regra=' Vale primeiro quem errou me
 /* ---------- botões ---------- */
 $('nome').value=D.nome;$('turma').value=D.turma;
 const limpo=s=>s.replace(/\s+/g,' ').trim();
-$('cad').onsubmit=e=>{e.preventDefault();const n=limpo($('nome').value);$('erroNome').hidden=!!n;if(!n)return $('nome').focus();D.nome=n;D.turma=limpo($('turma').value);guarda();document.activeElement?.blur();comeca()};
+$('cad').onsubmit=e=>{e.preventDefault();const n=limpo($('nome').value);$('erroNome').hidden=!!n;if(!n)return $('nome').focus();D.nome=n;D.turma=limpo($('turma').value);guarda();document.activeElement?.blur();e.submitter?.value==='camp'?comeca():abreTreinos()};
 $('nome').oninput=()=>$('erroNome').hidden=true;
 $('verRank').onclick=$('fimRank').onclick=abreRank;$('voltar').onclick=()=>tela(antes);
-$('deNovo').onclick=comeca;$('outro').onclick=()=>{$('nome').value='';tela('inicio');$('nome').focus()};
-$('sair').onclick=()=>pergunta('Sair do voo?','Os acertos desta partida serão perdidos.','Continuar jogando','Sair',()=>{vez++;J=null;alvo=null;$('conta').style.visibility='';tela('inicio')});
+$('deNovo').onclick=$('ftCamp').onclick=comeca;$('fimTreino').onclick=$('ftNinhos').onclick=abreTreinos;$('trVoltar').onclick=()=>tela('inicio');$('outro').onclick=()=>{$('nome').value='';tela('inicio');$('nome').focus()};
+$('sair').onclick=()=>J?.treinoDe?(vez++,alvo=null,abreTreinos()):pergunta('Sair do voo?','Os acertos desta partida serão perdidos.','Continuar jogando','Sair',()=>{vez++;J=null;alvo=null;$('conta').style.visibility='';tela('inicio')});
 $('limpar').onclick=()=>pergunta('Limpar o ranking?','Todos os nomes guardados neste aparelho serão apagados.','Manter','Apagar todos',()=>{D.rank=[];guarda();abreRank()});
-setInterval(()=>{if(J&&modo==='jogo')$('tempo').textContent=mmss(J.tempo+(J.ini?(performance.now()-J.ini)/1000:0))},250);
+setInterval(()=>{if(J&&!J.treinoDe&&modo==='jogo')$('tempo').textContent=mmss(J.tempo+(J.ini?(performance.now()-J.ini)/1000:0))},250);
 requestAnimationFrame(quadro);if(RANKING_ONLINE&&D.pend.length)enviaPend().catch(()=>{});
 }
 </script>
