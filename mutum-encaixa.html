@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#74cbd8">
+<title>Mutum Encaixa</title>
+<meta name="claude:search" content="Jogo educativo de arrastar e encaixar para celular, em português, da Educação Infantil ao 5º ano. A criança arrasta letras, sílabas, palavras e formas até o par certo, em três fases por atividade, e ganha estrelas. Cenário de serra ensolarada com um pássaro mutum como mascote. Também chamado de jogo de associação, ligar pares ou alfabetização.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light;--ceu:#74cbd8;--tinta:#1c2733;--papel:#fffaf0;--sol:#ffc93c;--bico:#d8352a;--mata:#2f7d4f;--titulo:"Baloo 2","Trebuchet MS",sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--ceu);color:var(--tinta);font:17px/1.4 Andika,"Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:4px solid var(--tinta);outline-offset:2px}
+h1,h2,p{margin:0}h1,h2{font-family:var(--titulo);line-height:1.05}
+#cena{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.tela{height:100%;max-width:760px;margin:auto;display:flex;flex-direction:column}
+.forte{background:var(--sol);border-radius:16px;font:800 20px/1.2 var(--titulo);padding:12px 22px;box-shadow:0 5px 0 #c98f0c}
+.forte:active{transform:translateY(4px);box-shadow:0 1px 0 #c98f0c}
+.redondo{background:var(--papel);border-radius:50%;width:46px;height:46px;flex:none;display:grid;place-items:center;padding:0}
+.redondo svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pulo{0%,100%{transform:none}40%{transform:translateY(-26px) rotate(-5deg)}}
+@keyframes nao{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="cena" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc0d2"/><stop offset=".6" stop-color="#c9ecdf"/></linearGradient></defs>
+<path fill="url(#g)" d="M-900-400H1300V800H-900z"/>
+<circle cx="318" cy="120" r="46" fill="#ffd968"/><circle cx="318" cy="120" r="66" fill="#ffd968" opacity=".3"/>
+<g fill="#fff" opacity=".85"><path d="M30 170q4-22 26-18 10-22 32-10 22-4 22 28z"/><path d="M210 230q4-16 20-14 10-18 28-6 18-2 18 20z"/></g>
+<path fill="#8fc7b5" d="M-900 440Q-300 300 0 400 60 330 110 330 150 330 190 400 260 350 330 370 380 384 1300 330V800H-900z"/>
+<path fill="#5fa877" d="M-900 520Q-200 420 60 490 180 420 300 470 700 540 1300 430V800H-900z"/>
+<path fill="#2f7d4f" d="M-900 620Q0 540 200 590 420 640 1300 540V800H-900z"/>
+<g fill="none" stroke="#256640" stroke-width="7" stroke-linecap="round" stroke-dasharray="1 15"><path d="M-300 660Q100 590 700 660M-300 695Q100 625 700 695M-300 735Q100 665 700 735M-300 780Q100 710 700 780"/></g>
+</svg>
+
+<style>
+#inicio{overflow-y:auto;padding:14px 16px 24px}
+.capa{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;min-height:min(30vh,230px)}
+.capa h1{font-size:clamp(44px,14vw,72px);font-weight:800;line-height:.88}
+.capa p{margin-top:10px;max-width:17em}
+.capa svg{width:44%;max-width:230px;flex:none;margin-bottom:-13px}
+#anos{display:grid;grid-template-columns:1.7fr repeat(5,1fr);background:var(--tinta);border-radius:18px;padding:5px;gap:3px;position:relative}
+#anos button{background:none;color:#fff;border-radius:14px;padding:0;font:600 17px var(--titulo)}
+#anos [aria-pressed=true]{background:var(--sol);color:var(--tinta)}
+#lista{display:grid;gap:10px;margin:14px 0}
+#lista button{background:var(--papel);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:62px 1fr auto;gap:12px;align-items:center;text-align:left;box-shadow:0 5px 0 #1f5a38}
+#lista button:active{transform:translateY(4px);box-shadow:0 1px 0 #1f5a38}
+#lista i{font:700 21px Andika,sans-serif;background:var(--sol);border-radius:13px;height:54px;display:grid;place-items:center;font-style:normal}
+#lista b{font:800 20px/1.1 var(--titulo);display:block}
+#lista small{font-size:15px;line-height:1.25;display:block}
+#lista em{font:800 17px var(--titulo);white-space:nowrap}
+.extra{background:var(--papel);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.extra p{font-size:15px;line-height:1.3}
+.extra button{background:var(--tinta);color:#fff;border-radius:13px;padding:8px 16px;font:600 17px var(--titulo);flex:none}
+</style>
+<main class="tela" id="inicio">
+ <header class="capa">
+  <div><h1>Mutum Encaixa</h1><p>Arraste cada peça até o par certo.</p></div>
+  <svg id="mutum" viewBox="0 0 220 230" role="img" aria-label="Mutum, o pássaro mascote do jogo">
+   <g class="ave"><path fill="#11161d" d="M40 176Q8 196 4 224 40 226 74 198z"/><path fill="#1d2530" d="M36 170Q34 104 92 98 110 96 124 84 122 34 160 32 194 34 192 70 190 92 176 106 186 176 128 200 60 212 36 170z"/>
+   <path fill="#fffaf0" d="M72 196Q120 190 146 160 140 196 112 204 88 208 72 196z"/>
+   <path fill="#324052" d="M56 146Q92 116 128 140 108 180 62 172z"/><path d="M70 152q22-14 44-6M72 163q18-8 34-4" stroke="#1d2530" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <g fill="none" stroke="#11161d" stroke-width="7" stroke-linecap="round"><path d="M136 42Q122 22 136 14 146 12 144 22"/><path d="M150 35Q142 12 157 6 168 6 164 16"/><path d="M165 34Q164 12 179 12 188 15 181 23"/></g>
+   <path fill="#d8352a" d="M182 54Q200 48 202 64L186 80z"/><path fill="#ffc93c" d="M196 55Q216 62 214 84 202 76 186 80 198 72 196 55z"/>
+   <circle cx="168" cy="60" r="9" fill="#fff"/><circle cx="170" cy="60" r="5" fill="#11161d"/><circle cx="172" cy="58" r="1.8" fill="#fff"/></g>
+   <path d="M100 202v20m-10 4 10-5 14 4M126 198v24m-10 4 10-5 14 4" stroke="#d8352a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+ </header>
+ <nav id="anos" aria-label="Ano escolar"></nav>
+ <section id="lista" aria-label="Atividades"></section>
+ <section class="extra" id="extra" hidden><p id="camTxt">Jogar com a mão no ar, pela câmera. Apoie o celular em pé, a uns dois palmos do rosto.</p><button id="camBtn">Ligar</button></section>
+</main>
+
+<style>
+#jogo{padding:10px 12px 14px;gap:10px}
+.topo{display:flex;align-items:center;gap:8px}
+.topo div{flex:1}.topo h2{font-size:21px;font-weight:800}.topo p{font-size:15px;line-height:1.2}
+#corpo{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0}
+#alvos{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;padding:4px}
+.alvo{background:var(--papel);border-radius:18px;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;flex:0 0 calc(50% - 5px);min-height:104px;line-height:1.15;font-size:clamp(18px,5.4vw,25px)}
+.mini .alvo{flex-basis:calc(33.3% - 7px);font-size:32px}
+.linha .alvo{flex-basis:100%;min-height:50px;flex-direction:row;justify-content:space-between;text-align:left;font-size:17px;padding:5px 6px 5px 14px;gap:10px}
+.alvo .fig{font-size:40px;line-height:1.1}
+.vao{border:3px dashed #7d8894;border-radius:10px;min-width:1.9em;min-height:1.5em;display:inline-grid;place-items:center;padding:0 5px;vertical-align:middle}
+.solto{width:100%;min-height:46px}.linha .solto{width:43%;flex:none}
+.mini .solto{width:62px;height:58px;font-size:30px}
+.alvo.perto{box-shadow:0 0 0 5px var(--sol)}
+.alvo.ok .vao{border:0;background:#bfe8c9;font-weight:700}
+.alvo.erro{animation:nao .35s}
+.forma{width:52px;height:52px;display:block}
+#bandeja{background:#1c2733;border-radius:24px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;min-height:128px}
+.peca{background:var(--sol);border-radius:15px;padding:8px 14px;min-width:66px;min-height:56px;font-weight:700;font-size:21px;line-height:1.1;touch-action:none;box-shadow:0 5px 0 #c98f0c;position:relative;display:grid;place-items:center;transition:transform .2s}
+.linhaP .peca{font-size:17px;padding:6px 12px;min-height:50px}
+.miniP .peca{font-size:30px;min-width:74px;min-height:66px}
+.peca:nth-child(3n+2){background:#ff9d76;box-shadow:0 5px 0 #c75f36}.peca:nth-child(3n){background:#9be0d0;box-shadow:0 5px 0 #4f9f8d}
+.peca.sel{outline:4px solid #fff;outline-offset:2px}
+.peca.pega{z-index:20;transition:none;filter:none;cursor:grabbing}
+.peca.foi{visibility:hidden}
+.pula .ave{animation:pulo .55s}
+#fim{position:fixed;inset:0;background:#1c2733e6;z-index:30;display:grid;place-items:center;padding:20px}
+#fim>div{background:var(--papel);border-radius:28px;padding:22px;width:100%;max-width:370px;text-align:center;display:grid;gap:12px}
+#fim h2{font-size:34px;font-weight:800}#ave2{height:150px;display:block;margin:auto}
+#est svg{width:62px;height:62px;fill:#d9d4c6}#est .on{fill:var(--sol);stroke:#c98f0c;stroke-width:1}
+.neutro{background:none;font:600 18px var(--titulo);text-decoration:underline}
+#mira{position:fixed;left:0;top:0;width:54px;height:54px;margin:-27px;border:5px solid var(--bico);border-radius:50%;background:#ffffff66;z-index:60;pointer-events:none}
+#mira.fecha{background:var(--bico);border-color:#fff}
+#video{position:fixed;right:10px;top:66px;width:84px;height:112px;object-fit:cover;border-radius:14px;border:3px solid #fff;transform:scaleX(-1);z-index:25;pointer-events:none}
+@media(orientation:landscape) and (max-height:520px){#corpo{flex-direction:row}#alvos{flex:1.6}#bandeja{flex:1;overflow-y:auto}.alvo{min-height:84px}.capa{min-height:0}.capa svg{width:130px}#fim>div{padding:12px;gap:4px}#ave2{height:70px}#jogo,#inicio{max-width:none}}
+</style>
+<main class="tela" id="jogo" hidden>
+ <header class="topo">
+  <button class="redondo" id="volta" aria-label="Voltar às atividades"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div><h2 id="titulo"></h2><p id="ordem"></p></div>
+  <button class="redondo" id="som" aria-label="Som" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="ondas" d="M16.5 9q2 3 0 6M19 6.500q4 5.500 0 11"/><path id="mudo" d="M17 9.500l5 5m0-5l-5 5"/></svg></button>
+ </header>
+ <div id="corpo"><section id="alvos" aria-label="Lugares"></section><section id="bandeja" aria-label="Peças"></section></div>
+</main>
+<div id="fim" hidden role="dialog" aria-label="Fase concluída"><div><svg id="ave2" viewBox="0 0 220 230" aria-hidden="true"></svg><h2 id="msg"></h2><div id="est"></div><p id="det"></p><button class="forte" id="prox"></button><button class="neutro" id="denovo">Jogar esta fase de novo</button></div></div>
+<video id="video" playsinline muted hidden></video><div id="mira" hidden></div>
+<p id="aviso" role="status" style="position:absolute;left:-9999px"></p>
+
+<script>
+{
+/* ============ CONTEÚDO: professor, edite aqui ============
+   Cada item é [pista, resposta, figura].
+   "_" na pista marca o lugar onde a resposta entra.
+   modo: "mini" (letras), "par" (palavras) ou "linha" (frases).
+   sobra: respostas erradas usadas como peça extra na fase 3. */
+const ANOS=[
+{n:'Infantil',a:[
+ {id:'formas',i:'●▲',t:'Formas',d:'Leve cada forma ao seu contorno',modo:'mini',forma:1,itens:[['','círculo'],['','quadrado'],['','triângulo'],['','estrela'],['','coração'],['','retângulo'],['','lua']]},
+ {id:'vogais',i:'AEI',t:'Vogais',d:'Qual vogal começa a palavra?',modo:'par',sobra:['M','P'],itens:[['_BELHA','A','🐝'],['_VIÃO','A','✈️'],['_LEFANTE','E','🐘'],['_STRELA','E','⭐'],['_GREJA','I','⛪'],['_LHA','I','🏝️'],['_VO','O','🥚'],['_VELHA','O','🐑'],['_VA','U','🍇'],['_RSO','U','🐻']]},
+ {id:'contar',i:'1 2 3',t:'Contar',d:'Quantos são? Leve o número',modo:'mini',conta:1,itens:[['🍎','1'],['🌻','2'],['🐟','3'],['🍌','4'],['⚽','5'],['🐞','6'],['🍓','7'],['🐥','8'],['🎈','9']]}]},
+{n:'1º',a:[
+ {id:'letras',i:'A a',t:'Maiúscula e minúscula',d:'Junte a letra grande à pequena',modo:'mini',itens:[...'ABDEFGHJMNQRT'].map(l=>[l.toLowerCase(),l])},
+ {id:'figuras',i:'GATO',t:'Figura e palavra',d:'Leia e leve a palavra à figura',modo:'par',itens:[['','GATO','🐱'],['','BOLA','⚽'],['','PATO','🦆'],['','CASA','🏠'],['','SAPO','🐸'],['','VACA','🐮'],['','RATO','🐭'],['','LUA','🌙'],['','BANANA','🍌'],['','BOLO','🎂'],['','DADO','🎲'],['','TOMATE','🍅'],['','CAVALO','🐴'],['','SAPATO','👞']]},
+ {id:'silabas',i:'BO_',t:'Sílaba que falta',d:'Complete o nome da figura',modo:'par',itens:[['GA_','TO','🐱'],['CA_','SA','🏠'],['BO_','LA','⚽'],['BO_','LO','🎂'],['VA_','CA','🐮'],['DA_','DO','🎲'],['BA_NA','NA','🍌'],['SA_TO','PA','👞'],['CA_LO','VA','🐴'],['O_','VO','🥚'],['SA_','PO','🐸'],['_MATE','TO','🍅']]}]},
+{n:'2º',a:[
+ {id:'digrafos',i:'CH LH',t:'Duas letras, um som',d:'Complete com CH, LH, NH, RR, SS, QU ou GU',modo:'par',itens:[['CA_ORRO','CH','🐶'],['_AVE','CH','🔑'],['ABE_A','LH','🐝'],['OVE_A','LH','🐑'],['ARA_A','NH','🕷️'],['GALI_A','NH','🐔'],['CA_O','RR','🚗'],['PÁ_ARO','SS','🐦'],['O_O','SS','🦴'],['_EIJO','QU','🧀'],['ES_ILO','QU','🐿️'],['FO_ETE','GU','🚀'],['_ITARRA','GU','🎸']]},
+ {id:'contrarios',i:'↑ ↓',t:'Contrários',d:'Encontre a palavra oposta',modo:'par',itens:[['grande','pequeno'],['cheio','vazio'],['quente','frio'],['claro','escuro'],['dia','noite'],['feliz','triste'],['rápido','lento'],['abrir','fechar'],['novo','velho'],['dentro','fora'],['subir','descer']]},
+ {id:'genero',i:'boi',t:'Masculino e feminino',d:'Leve o feminino de cada palavra',modo:'par',itens:[['boi','vaca'],['galo','galinha'],['leão','leoa'],['rei','rainha'],['homem','mulher'],['cavalo','égua'],['pai','mãe'],['ator','atriz'],['avô','avó'],['carneiro','ovelha'],['bode','cabra']]}]},
+{n:'3º',a:[
+ {id:'ortografia',i:'Ç X Z',t:'Qual letra falta?',d:'Complete a escrita da palavra',modo:'par',itens:[['CORA_ÃO','Ç','❤️'],['PALHA_O','Ç','🤡'],['PEI_E','X','🐟'],['CAI_A','X','📦'],['_ENOURA','C','🥕'],['DO_E','C','🍬'],['_EBRA','Z','🦓'],['RO_A','S','🌹'],['CA_A','S','🏠'],['_IRAFA','G','🦒'],['_ELO','G','🧊'],['_ACARÉ','J','🐊'],['O_O','SS','🦴']]},
+ {id:'plural',i:'+1',t:'Plural',d:'Um só… e quando são muitos?',modo:'par',itens:[['pão','pães'],['leão','leões'],['papel','papéis'],['animal','animais'],['flor','flores'],['mão','mãos'],['homem','homens'],['anzol','anzóis'],['luz','luzes'],['barril','barris']]},
+ {id:'compostas',i:'A-B',t:'Palavras compostas',d:'Junte as duas partes',modo:'par',itens:[['guarda-_','chuva','☂️'],['arco-_','íris','🌈'],['quebra-_','cabeça','🧩'],['cachorro-_','quente','🌭'],['beija-_','flor','🐦'],['porta-_','retrato','🖼️'],['para-_','raios','⚡'],['bate-_','papo','💬']]}]},
+{n:'4º',a:[
+ {id:'sinonimos',i:'= ',t:'Sinônimos',d:'Encontre a palavra de mesmo sentido',modo:'par',itens:[['alegre','contente'],['bonito','belo'],['rápido','veloz'],['começar','iniciar'],['casa','moradia'],['longe','distante'],['acabar','terminar'],['garoto','menino'],['corajoso','valente'],['calmo','tranquilo'],['perfume','aroma']]},
+ {id:'coletivos',i:'🐝🐝',t:'Coletivos',d:'O que esse grupo reúne?',modo:'linha',itens:[['Alcateia de','lobos'],['Cardume de','peixes'],['Enxame de','abelhas'],['Constelação de','estrelas'],['Arquipélago de','ilhas'],['Esquadrilha de','aviões'],['Ramalhete de','flores'],['Matilha de','cães'],['Pomar de','árvores frutíferas'],['Molho de','chaves']]},
+ {id:'masmais',i:'mas?',t:'Mas ou mais?',d:'Complete cada frase',modo:'linha',itens:[['Choveu, _ fomos à escola.','mas'],['Quero _ suco, por favor.','mais'],['Com tanto barulho, dormi _.','mal'],['O lobo _ soprou a casa.','mau'],['_ dois anos moro aqui.','Há'],['O _ de saúde nos visitou.','agente'],['Vou ler _ gosto do livro.','porque'],['_ você se atrasou?','Por que']]}]},
+{n:'5º',a:[
+ {id:'classes',i:'verbo',t:'Classes de palavras',d:'Classifique a palavra',modo:'linha',itens:[['cantar','verbo'],['bonito','adjetivo'],['escola','substantivo'],['ela','pronome'],['cinco','numeral'],['rapidamente','advérbio'],['porém','conjunção'],['ufa!','interjeição']]},
+ {id:'prefixos',i:'des-',t:'Prefixos',d:'Que palavra tem esse significado?',modo:'linha',itens:[['Fazer de novo','refazer'],['Que não tem cor','incolor'],['Que não é legal','ilegal'],['Contrário de montar','desmontar'],['Que não é feliz','infeliz'],['Metade de um círculo','semicírculo'],['Entre nações','internacional'],['Que fica sob o mar','submarino'],['Antes da história escrita','pré-história']]},
+ {id:'expressoes',i:'“…”',t:'Expressões populares',d:'O que elas querem dizer?',modo:'linha',itens:[['Pagar o pato','levar a culpa'],['Dar uma mãozinha','ajudar'],['Estar com a pulga atrás da orelha','desconfiar'],['Engolir sapo','aguentar calado'],['Ficar de queixo caído','surpreender-se'],['Bater perna','passear'],['Fazer tempestade em copo d’água','exagerar'],['Abrir o coração','desabafar']]}]}
+];
+/* ============ fim do conteúdo ============ */
+const $=i=>document.getElementById(i);
+const FORMAS={'círculo':'<circle cx="25" cy="25" r="20"/>','quadrado':'<path d="M7 7h36v36H7z"/>','triângulo':'<path d="M25 5l21 38H4z"/>','estrela':'<path d="M25 3l6.500 14.500 15.500 1.700-11.600 10.500 3.300 15.500L25 37.300l-13.700 7.900 3.300-15.500L3 19.200l15.500-1.700z"/>','coração':'<path d="M25 44C-4 24 8 5 18 8q5 1 7 7 2-6 7-7c10-3 22 16-7 36z"/>','retângulo':'<path d="M3 14h44v22H3z"/>','lua':'<path d="M32 4A21 21 0 1 0 45 34 18 18 0 0 1 32 4z"/>'};
+const forma=(n,cheia)=>`<svg class="forma" viewBox="0 0 50 50" fill="${cheia?'#1c2733':'none'}" stroke="#1c2733" stroke-width="2.500" ${cheia?'':'stroke-dasharray="5 4"'}>${FORMAS[n]}</svg>`;
+const mistura=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let salvo={};try{salvo=JSON.parse(localStorage.getItem('mutumEncaixa'))||{}}catch{}
+const guarda=()=>{try{localStorage.setItem('mutumEncaixa',JSON.stringify(salvo))}catch{}};
+salvo.e??={};
+let ano=salvo.ano|0,atv,fase,erros,faltam,pega=null,sel=null,som=salvo.som!==false;
+if(!ANOS[ano])ano=0;
+$('ave2').innerHTML=$('mutum').innerHTML;
+
+/* som e voz */
+let ctx;
+function toca(notas){if(!som)return;try{ctx??=new(window.AudioContext||window.webkitAudioContext)();ctx.resume();
+ notas.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.24)})}catch{}}
+function fala(t){if(!som||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.rate=.85;speechSynthesis.speak(u)}catch{}}
+function pintaSom(){$('som').setAttribute('aria-pressed',som);$('ondas').style.display=som?'':'none';$('mudo').style.display=som?'none':''}
+$('som').onclick=()=>{som=!som;salvo.som=som;guarda();pintaSom();if(!som&&window.speechSynthesis)speechSynthesis.cancel()};pintaSom();
+
+/* início */
+const total=id=>(salvo.e[id]||[]).reduce((s,x)=>s+(x||0),0);
+function inicio(){$('jogo').hidden=$('fim').hidden=true;$('inicio').hidden=false;solta(true);
+ $('anos').innerHTML=ANOS.map((a,i)=>`<button data-i="${i}" aria-pressed="${i==ano}">${a.n}</button>`).join('');
+ $('lista').innerHTML=ANOS[ano].a.map((a,i)=>`<button data-i="${i}"><i>${a.i}</i><span><b>${a.t}</b><small>${a.d}</small></span><em aria-label="${total(a.id)} de 9 estrelas">★ ${total(a.id)}/9</em></button>`).join('')}
+$('anos').onclick=e=>{const b=e.target.closest('button');if(b){ano=+b.dataset.i;salvo.ano=ano;guarda();inicio()}};
+$('lista').onclick=e=>{const b=e.target.closest('button');if(!b)return;atv=ANOS[ano].a[b.dataset.i];const s=salvo.e[atv.id]||[];const f=[0,1,2].find(i=>!s[i]);comeca(f??0)};
+$('volta').onclick=inicio;
+
+/* fase: 3, 4 e 5 lugares; na última sobra uma peça */
+function comeca(f){fase=f;erros=0;sel=pega=null;
+ const usados=new Set(),q=[];
+ for(const it of mistura(atv.itens))if(q.length<3+f&&!usados.has(it[1])){usados.add(it[1]);q.push(it)}
+ faltam=q.length;
+ const pecas=q.map(x=>x[1]);
+ if(f==2){const x=mistura([...new Set([...atv.itens.map(x=>x[1]),...(atv.sobra||[])])]).find(r=>!usados.has(r));if(x)pecas.push(x)}
+ $('titulo').textContent=atv.t;$('ordem').textContent=`Fase ${f+1} de 3. ${atv.d}${/[?]$/.test(atv.d)?'':'.'}${f==2?' Sobra uma peça!':''}`;
+ $('alvos').className=atv.modo;$('bandeja').className=atv.modo+'P';
+ $('alvos').innerHTML=q.map(([p,r,fig])=>{const v=`<span class="vao${p.includes('_')?'':' solto'}">${atv.forma?forma(r):''}</span>`;
+  const dica=atv.conta?`<span style="font-size:20px;letter-spacing:1px;overflow-wrap:anywhere">${p.repeat(+r)}</span>`:p.includes('_')?`<span>${p.replace('_',v)}</span>`:p?`<span>${p}</span>`:'';
+  return`<div class="alvo" role="button" tabindex="0" data-r="${r}" data-p="${p}">${fig?`<span class="fig">${fig}</span>`:''}${dica}${p.includes('_')?'':v}</div>`}).join('');
+ $('bandeja').innerHTML=mistura(pecas).map(r=>`<button class="peca" data-r="${r}" aria-label="${r}">${atv.forma?forma(r,1):r}</button>`).join('');
+ $('inicio').hidden=$('fim').hidden=true;$('jogo').hidden=false;$('alvos').scrollTop=0}
+
+/* pegar, mover e soltar: o dedo e a câmera usam as mesmas funções */
+function agarra(el,x,y){sel?.classList.remove('sel');pega={el,x,y,mx:0};el.classList.add('pega');toca([330])}
+function perto(){const a=pega.el.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;let m=null,d=1e9;
+ for(const t of document.querySelectorAll('.alvo:not(.ok)')){const r=t.getBoundingClientRect();if(x>r.left-16&&x<r.right+16&&y>r.top-16&&y<r.bottom+16){const k=Math.hypot(x-r.x-r.width/2,y-r.y-r.height/2);if(k<d){d=k;m=t}}}return m}
+function move(x,y){if(!pega)return;const dx=x-pega.x,dy=y-pega.y;pega.mx=Math.max(pega.mx,Math.hypot(dx,dy));pega.el.style.transform=`translate(${dx}px,${dy}px) scale(1.080)`;
+ const p=perto();document.querySelectorAll('.perto').forEach(t=>t!=p&&t.classList.remove('perto'));p?.classList.add('perto')}
+function solta(cancela){if(!pega)return;const {el,mx}=pega,t=cancela||mx<9?null:perto();pega=null;
+ el.classList.remove('pega');el.style.transform='';document.querySelectorAll('.perto').forEach(t=>t.classList.remove('perto'));
+ if(t)tenta(el,t);else if(!cancela&&mx<9)escolhe(el)}
+function escolhe(el){const era=sel==el;sel?.classList.remove('sel');sel=era?null:el;sel?.classList.add('sel')}
+function tenta(el,t){sel?.classList.remove('sel');sel=null;const r=el.dataset.r;
+ if(r!==t.dataset.r){erros++;t.classList.remove('erro');void t.offsetWidth;t.classList.add('erro');toca([220,175]);$('aviso').textContent='Tente outro lugar';return}
+ el.classList.add('foi');t.classList.add('ok');t.querySelector('.vao').innerHTML=atv.forma?forma(r,1):r;
+ toca([523,659,784]);$('aviso').textContent='Certo: '+r;const p=t.dataset.p;
+ fala(atv.conta||atv.id=='letras'||!p?r.toLowerCase():(p.includes('_')?p.replace('_',r):p+', '+r).toLowerCase());
+ if(!--faltam)setTimeout(termina,1100)}
+function termina(){if($('jogo').hidden)return;const n=erros==0?3:erros<3?2:1,s=salvo.e[atv.id]??=[];s[fase]=Math.max(s[fase]||0,n);guarda();
+ $('msg').textContent=['','Você conseguiu!','Muito bem!','Perfeito!'][n];
+ $('det').textContent=erros?`${erros} ${erros==1?'tentativa errada':'tentativas erradas'}. ${n<3?'Sem erro, você ganha 3 estrelas.':''}`:'Nenhum erro nesta fase.';
+ $('est').innerHTML=[1,2,3].map(i=>`<svg viewBox="0 0 50 50" class="${i<=n?'on':''}">${FORMAS.estrela}</svg>`).join('');$('est').setAttribute('aria-label',n+' estrelas');
+ $('prox').textContent=fase<2?'Próxima fase':'Escolher outra atividade';$('fim').hidden=false;$('ave2').classList.remove('pula');void $('ave2').getBoundingClientRect();$('ave2').classList.add('pula');$('prox').focus({preventScroll:true});
+ setTimeout(()=>toca([523,659,784,1047]),150)}
+$('prox').onclick=()=>fase<2?comeca(fase+1):inicio();
+$('denovo').onclick=()=>comeca(fase);
+
+const B=$('bandeja');let dedo=null;
+B.addEventListener('pointerdown',e=>{const el=e.target.closest('.peca');if(!el||pega||e.button)return;dedo=e.pointerId;try{el.setPointerCapture(dedo)}catch{}agarra(el,e.clientX,e.clientY)});
+B.addEventListener('pointermove',e=>{if(e.pointerId===dedo)move(e.clientX,e.clientY)});
+B.addEventListener('pointerup',e=>{if(e.pointerId===dedo){dedo=null;solta()}});
+B.addEventListener('pointercancel',e=>{if(e.pointerId===dedo){dedo=null;solta(true)}});
+B.addEventListener('keydown',e=>{const el=e.target.closest('.peca');if(el&&(e.key=='Enter'||e.key==' ')){e.preventDefault();escolhe(el)}});
+$('alvos').addEventListener('click',e=>{const t=e.target.closest('.alvo:not(.ok)');if(t&&sel)tenta(sel,t)});
+$('alvos').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();e.target.click()}});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* câmera: pinça de polegar e indicador. A imagem é analisada no próprio aparelho. */
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
+let maos,fluxo,ligada=false,fechada=false,mx=innerWidth/2,my=innerHeight/2,visto=0;
+const dentroDoClaude=!!window.claude||/claude/.test(location.hostname);
+$('extra').hidden=dentroDoClaude||!navigator.mediaDevices?.getUserMedia;
+const carrega=()=>window.Hands?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=MP+'hands.js';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('rede'))};document.head.append(s)});
+const PADRAO=$('camTxt').textContent;
+function desliga(txt){ligada=false;fluxo?.getTracks().forEach(t=>t.stop());fluxo=null;$('video').hidden=$('mira').hidden=true;$('camBtn').textContent='Ligar';$('camBtn').disabled=false;$('camTxt').textContent=txt||PADRAO;if(dedo===null)solta(true);fechada=false}
+$('camBtn').onclick=async()=>{if(ligada)return desliga();
+ $('camBtn').disabled=true;$('camTxt').textContent='Preparando a câmera. Na primeira vez pode demorar um pouco.';
+ try{fluxo=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});
+  await carrega();
+  if(!maos){maos=new Hands({locateFile:f=>MP+f});maos.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});maos.onResults(r=>mao(r.multiHandLandmarks?.[0]))}
+  const v=$('video');v.srcObject=fluxo;await v.play();await maos.send({image:v});
+  ligada=true;v.hidden=false;$('camBtn').disabled=false;$('camBtn').textContent='Desligar';$('camTxt').textContent='Câmera ligada. Junte polegar e indicador para pegar; abra para soltar.';laco()
+ }catch(e){desliga(e.name=='NotAllowedError'?'A câmera não foi permitida. Libere nas configurações do navegador ou jogue com o dedo.':e.name=='NotFoundError'?'Nenhuma câmera encontrada. Jogue com o dedo.':'Não deu para iniciar a câmera. Verifique a internet ou jogue com o dedo.')}};
+async function laco(){while(ligada){try{if(!document.hidden)await maos.send({image:$('video')})}catch{desliga('A câmera parou. Toque em Ligar para tentar de novo.');return}await new Promise(requestAnimationFrame)}}
+function mao(p){if(!ligada)return;const agora=performance.now(),v=$('video');
+ if(!p){if(agora-visto>600){$('mira').hidden=true;if(fechada){fechada=false;$('mira').classList.remove('fecha');if(dedo===null)solta(true)}}return}
+ visto=agora;const W=v.videoWidth||640,H=v.videoHeight||480,d=(a,b)=>Math.hypot((p[a].x-p[b].x)*W,(p[a].y-p[b].y)*H);
+ const amplia=n=>Math.min(1,Math.max(0,(n-.2)/.6)),x=amplia(1-(p[4].x+p[8].x)/2)*innerWidth,y=amplia((p[4].y+p[8].y)/2)*innerHeight;
+ mx+=(x-mx)*.45;my+=(y-my)*.45;const m=$('mira');m.hidden=false;m.style.transform=`translate(${mx}px,${my}px)`;
+ const pinca=d(4,8)/(d(0,9)||1);
+ if(!fechada&&pinca<.28){fechada=true;m.classList.add('fecha');clicaMao()}
+ else if(fechada&&pinca>.45){fechada=false;m.classList.remove('fecha');if(pega&&dedo===null){pega.mx=99;solta()}}
+ else if(fechada&&pega&&dedo===null)move(mx,my)}
+function clicaMao(){if(pega)return;
+ if(!$('jogo').hidden&&$('fim').hidden){let m=null,k=70;for(const el of document.querySelectorAll('.peca:not(.foi)')){const r=el.getBoundingClientRect(),q=Math.hypot(Math.max(r.left-mx,0,mx-r.right),Math.max(r.top-my,0,my-r.bottom));if(q<k){k=q;m=el}}
+  if(m){agarra(m,mx,my);return}}
+ const b=document.elementFromPoint(mx,my)?.closest('button');if(b&&b.id!='camBtn')b.click()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ligada)desliga()});
+inicio();
+}
+</script>
+</body>
+</html>
